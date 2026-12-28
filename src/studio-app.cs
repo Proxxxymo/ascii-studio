@@ -5,7 +5,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 using System.Reflection; using System.Runtime.InteropServices; using System.Text; using System.Threading; using System.Windows.Forms; using Microsoft.Win32;
 [assembly: AssemblyTitle("ASCII Studio")]
 [assembly: AssemblyProduct("ASCII Studio")]
-[assembly: AssemblyVersion("6.0.0.0")]
+[assembly: AssemblyVersion("6.0.1.0")]
 static class StudioApp {
   // The queue of OBS Virtual Camera, see shared-memory-queue.c in OBS Studio: a header and three NV12 frames.
   const string Queue = "OBSVirtualCamVideo", Title = "ASCII Studio 6";

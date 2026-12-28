@@ -6,7 +6,7 @@
 
 ## Подключение
 
-Установите локальный пакет командой `npm install ./ascii-studio-engine-6.0.0.tgz`. Для браузера без сборщика доступны scene3d.mjs через HTTP или обычный script с ascii-3d.js и глобальным объектом Ascii3D.
+Установите локальный пакет командой `npm install ./ascii-studio-engine-6.0.1.tgz`. Для браузера без сборщика доступны scene3d.mjs через HTTP или обычный script с ascii-3d.js и глобальным объектом Ascii3D.
 
 ```js
 import { Scene3D, shapeModel, heightField } from 'ascii-studio-engine/scene3d';

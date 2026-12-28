@@ -8,7 +8,7 @@
 - `ascii-decoders.js` / `decoders.mjs` - распаковщики Draco и KTX2 для сжатых моделей, подключайте при необходимости.
 - `ascii-3d.js` / `scene3d.mjs` - 3D-движок: модели, скелеты, свет, тени. Описание в `SCENE3D.md`.
 - `*.d.mts` - типы TypeScript.
-- `ascii-studio-engine-6.0.0.tgz` - то же npm-пакетом: `npm install ./ascii-studio-engine-6.0.0.tgz`.
+- `ascii-studio-engine-6.0.1.tgz` - то же npm-пакетом: `npm install ./ascii-studio-engine-6.0.1.tgz`.
 
 Файлы `.js` подключаются обычным `<script>` и работают при открытии с диска. Файлы `.mjs` - через сервер или сборщик.
 
