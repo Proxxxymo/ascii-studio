@@ -1,6 +1,6 @@
 // node test-all.cjs — every check, four browsers at a time. Prints only failures in full.
 const {spawn}=require('node:child_process');
-const list=[['kit-test.cjs'],['engine-test.cjs'],['studio-p0-test.cjs'],['keep-test.cjs'],['ui-test.cjs'],['feature-test.cjs'],['camera-test.cjs'],['call-test.cjs'],['walk-test.cjs'],['model-test.cjs'],['stage-test.cjs'],['legend-test.cjs'],['stability-test.cjs'],['print-test.cjs'],['tone-test.cjs'],['motion-test.cjs'],
+const list=[['kit-test.cjs'],['engine-test.cjs'],['studio-p0-test.cjs'],['keep-test.cjs'],['ui-test.cjs'],['feature-test.cjs'],['camera-test.cjs'],['call-test.cjs'],['walk-test.cjs'],['model-test.cjs'],['stage-test.cjs'],['legend-test.cjs'],['start-test.cjs'],['stability-test.cjs'],['print-test.cjs'],['tone-test.cjs'],['motion-test.cjs'],
  ['brightness-test.cjs'],['full-frame.cjs','six'],['auto-test.cjs'],['photo-test.cjs','six']].filter(x=>require('node:fs').existsSync(__dirname+'/'+x[0]));
 let failed=0;
 const one=a=>new Promise(ok=>{const t=Date.now();let log='';const c=spawn(process.execPath,a,{cwd:__dirname});

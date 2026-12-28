@@ -3,7 +3,8 @@ import {opticalAtlas} from './inks.js';
 function asciiDevice(g) {
 const tex2=g.TEXTURE_2D,programs=[],textures=[],targets=[];
 function program(src) {
-  const p = g.createProgram(); programs.push(p);
+  // The driver builds all programs at once when nobody asks for a result yet, so check on first use.
+  const p = g.createProgram(), shaders = []; programs.push(p);
   for (const [kind, code] of [
     [
       g.VERTEX_SHADER,
@@ -14,14 +15,20 @@ function program(src) {
     const shader = g.createShader(kind);
     g.shaderSource(shader, code);
     g.compileShader(shader);
-    if (!g.getShaderParameter(shader, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(shader));
     g.attachShader(p, shader);
-    g.deleteShader(shader);
+    shaders.push(shader);
   }
   g.linkProgram(p);
-  if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(p));
+  let ready = false;
+  const check = () => {
+    if (!g.getProgramParameter(p, g.LINK_STATUS) && !g.isContextLost())
+      throw Error(shaders.map((s) => g.getShaderInfoLog(s)).join('') || g.getProgramInfoLog(p));
+    for (const s of shaders) g.deleteShader(s);
+    ready = true;
+  };
   const loc = new Map();
   return (values, w, h, fbo = null) => {
+    if (!ready) check();
     g.useProgram(p);
     g.bindFramebuffer(g.FRAMEBUFFER, fbo);
     g.viewport(0, 0, w, h);

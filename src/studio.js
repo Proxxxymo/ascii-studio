@@ -898,3 +898,4 @@ sync();
 if (['full', 'fast'].includes(kept.preview)) preview = $('preview').value = kept.preview;
 if ([...$('scene').options].some((o) => o.value === kept.scene)) $('scene').value = kept.scene;
 updateScene();
+if ($('notice').textContent.startsWith('Запускаю')) $('notice').textContent = '';
