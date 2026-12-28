@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Астролябия · ASCII Studio Engine</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #080e13;
+      color: #cadad6;
+      font: 14px monospace;
+    }
+    canvas {
+      width: 100%;
+      height: calc(100dvh - 80px);
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px;
+    }
+    button {
+      background: #15232b;
+      color: inherit;
+      border: 1px solid #38505d;
+      border-radius: 6px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    button[aria-pressed='true'] {
+      color: #ffe0a2;
+      border-color: #967446;
+    }
+    span {
+      color: #8aa3ad;
+    }
+    @media (max-width: 1080px) {
+      canvas {
+        height: calc(100dvh - 158px);
+      }
+      footer {
+        gap: 6px;
+      }
+      button {
+        padding: 9px;
+      }
+    }
+  </style>
+  <canvas aria-label="Вращайте сцену мышью, приближайте колесиком"></canvas>
+  <footer>
+    <strong>Астролябия</strong><button id="walk" aria-pressed="false" title="WASD или стрелки. Мышь вращает камеру.">Прогулка</button><button id="pause">Пауза</button
+    ><button id="sun" aria-pressed="true">Тень солнца</button
+    ><button id="lamp" aria-pressed="true">Тень огня</button
+    ><button id="ascii" aria-pressed="true">ASCII</button><button id="save">Снимок PNG</button><span></span>
+  </footer>
+  <script src="ascii-3d.js"></script>
+<script src="traveler.js"></script>
+<script src="observatory.js"></script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'),renderer=new Ascii3D.Scene3D(canvas,{shadowSize:1536,pointShadowSize:384});
+const scene=createObservatory(Ascii3D),keys=new Set(),on=id=>byId(id).ariaPressed==='true';
+let t=1.58,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,raf=0,last=0;
+let yaw=0,tilt=0,zoom=1,player;
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+function draw(){
+ if(renderer.gl.isContextLost())return;
+ const aspect=canvas.width/canvas.height;
+ let camera;
+ if(player){
+   const [x,y,z]=player.position;
+   const d=4.5/zoom;
+   camera={eye:[x+Math.sin(yaw)*d,2.13+tilt*1.6,z+Math.cos(yaw)*d],target:[x,1.34,z],fov:Math.max(.94,Math.min(1.6,.89/aspect))};
+ }
+ const stats=renderer.render(scene.frame(t,aspect,{ink:on('ascii'),lamp:on('lamp'),sun:on('sun'),yaw,tilt,zoom,player,camera}));
+ document.querySelector('span').textContent=player?'WASD / стрелки · мышь / колесо':stats.visible.toLocaleString('ru')+' объектов';
+}
+function resize(){
+ const s=Math.min(devicePixelRatio,1920/canvas.clientWidth,1440/canvas.clientHeight);
+ canvas.width=Math.max(2,canvas.clientWidth*s);canvas.height=Math.max(2,canvas.clientHeight*s);draw();
+}
+window.addEventListener('resize',resize);
+canvas.addEventListener('webglcontextrestored',()=>draw());
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw-=e.movementX*.006;tilt=clamp(tilt+e.movementY*.006,-.4,1.5);draw()}};
+canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.64,2);draw()};
+function move(dt){
+ const key=(a,b)=>+(keys.has(a)||keys.has(b));
+ let x=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),z=key('KeyS','ArrowDown')-key('KeyW','ArrowUp');
+ const length=Math.hypot(x,z)||1;
+ const step=1.52*dt/length,[px,py,pz]=player.position;
+ let nx=clamp(px+(x*Math.cos(yaw)+z*Math.sin(yaw))*step,-1.84,1.84);
+ let nz=clamp(pz+(z*Math.cos(yaw)-x*Math.sin(yaw))*step,2.87,12.7);
+ const d=Math.hypot(nx-px,nz-pz);
+ player.position=[nx,py,nz];
+ if(d>.00001){
+  const turn=Math.atan2(px-nx,pz-nz)-player.yaw;
+  player.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*15);
+  player.distance+=d;
+ }
+ player.pace+=((d>.00001?1:0)-player.pace)*Math.min(1,dt*13);
+}
+function tick(ms){
+ if(paused)return;
+ const dt=clamp((ms-last)*.001,0,.056);last=ms;t+=dt;
+ if(player)move(dt);draw();
+ raf=requestAnimationFrame(tick);
+}
+function playback(next){
+ paused=!next;cancelAnimationFrame(raf);
+ byId('pause').textContent=paused?'Запуск':'Пауза';
+ if(!paused){last=performance.now();raf=requestAnimationFrame(tick)}
+}
+byId('pause').onclick=()=>playback(paused);
+for(const id of ['ascii','sun','lamp','walk'])byId(id).onclick=e=>{
+ e.target.ariaPressed=String(!on(id));
+ if(id==='walk'){
+  player=on('walk')?{position:[-.8,.025,9.3],yaw:0,pace:0,distance:0}:null;
+  yaw=0;tilt=0;zoom=1;keys.clear();if(player)playback(true);
+ }
+ draw();
+};
+byId('save').onclick=()=>{draw();const a=document.createElement('a');a.href=canvas.toDataURL();a.download='Astrolabe.png';a.click()};
+window.addEventListener('keydown',e=>{if(player&&/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(e.code)){keys.add(e.code);e.preventDefault()}});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>keys.clear());
+resize();playback(!paused);
+</script>
+</body></html>

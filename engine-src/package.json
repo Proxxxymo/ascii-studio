@@ -1,0 +1,62 @@
+{
+  "name": "ascii-studio-engine",
+  "version": "6.0.0",
+  "private": true,
+  "description": "Pictures, video and 3D scenes drawn in characters on the GPU. The engine of ASCII Studio.",
+  "type": "module",
+  "exports": {
+    "./cinematic": {
+      "import": {
+        "types": "./dist/cinematic.d.ts",
+        "default": "./dist/cinematic.js"
+      },
+      "require": {
+        "types": "./dist/cinematic.d.cts",
+        "default": "./dist/cinematic.cjs"
+      }
+    },
+    "./decoders": {
+      "import": {
+        "types": "./dist/decoders.d.ts",
+        "default": "./dist/decoders.js"
+      },
+      "require": {
+        "types": "./dist/decoders.d.cts",
+        "default": "./dist/decoders.cjs"
+      }
+    },
+    "./scene3d": {
+      "import": {
+        "types": "./dist/scene3d.d.ts",
+        "default": "./dist/scene3d.js"
+      },
+      "require": {
+        "types": "./dist/scene3d.d.cts",
+        "default": "./dist/scene3d.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "LICENSE",
+    "CINEMATIC.md",
+    "SCENE3D.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:scene3d": "node tests/scene3d-browser.mjs"
+  },
+  "license": "MIT",
+  "sideEffects": false,
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "esbuild": "0.27.3",
+    "playwright": "1.63.0",
+    "terser": "5.46.0",
+    "tsup": "8.5.1",
+    "typescript": "5.8.3",
+    "vitest": "4.1.5"
+  }
+}

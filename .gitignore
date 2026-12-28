@@ -1,0 +1,13 @@
+node_modules/
+dist/
+# Built by node build.cjs and node release.cjs. Give the ZIP files to people through GitHub Releases.
+/ASCII Studio.exe
+/ASCII Studio.html
+/engine/
+/src/ascii-3d.js
+/src/ascii-decoders.js
+/release/
+/check/
+# Personal: control photos and working notes.
+/src/photos.cjs
+/HANDOFF*.md
